@@ -2,6 +2,7 @@
 moyu_cfg.json
 moyu_stats.json
 moyu_state.json
+moyu_control.json
 *.spec
 build/
 dist/

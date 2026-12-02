@@ -33,6 +33,12 @@
 
 右键窗口 → 设置，面板直接覆盖在便利贴本体上，不会弹出独立窗口。设置页截图为完整展示把窗口略微拉高，默认尺寸下同样可用。
 
+### 统计数据
+
+![统计数据](screenshots/stats.png)
+
+窗口右键或托盘右键点击「统计数据」，即可查看今日、本月、累计收入和每日历史明细。面板底部显示 `moyu_stats.json` 的实际保存位置，点击「打开数据文件夹」可直接找到历史数据文件。
+
 ### 黑屏隐身
 
 ![黑屏](screenshots/blackout.png)
@@ -96,7 +102,7 @@
 
 右下角金色小圆点，点击逻辑与上表一致（1 下无反应 / 2 下唤醒 / 3 下黑屏 / 悬停 2 秒唤醒）。
 
-右键菜单为分开的三项：`显示`、`隐藏`、`退出`。退出时先结算未入账的摸鱼时间、保存设置与当前进度，再结束进程。
+右键菜单为：`显示`、`隐藏`、`设置`、`统计数据`、`重启`、`退出`。退出时先结算未入账的摸鱼时间、保存设置与当前进度，再结束进程；重启同样先完整保存，再自动打开新实例。
 
 ### 窗口与菜单
 
@@ -104,7 +110,7 @@
 | --- | --- |
 | 按住空白处拖动 | 移动位置 |
 | 右下角小三角拖拽 | 调整大小，字体自动缩放 |
-| 窗口内右键 | 设置 / 退出 |
+| 窗口内右键 | 设置 / 统计数据 / 重启 / 退出 |
 | 设置面板 | 保存 / 关闭；改透明度时实时预览，点「关闭」回滚 |
 
 ## 设置项
@@ -151,6 +157,61 @@
 - 双击清零只是重置显示，不会抹掉已入账的金额。
 - 暂停 / 继续多次切换不会漏账或重复计算。
 - 退出再打开不会重复入账：已结算的部分不会因为恢复显示被算第二遍。
+
+## MCP / AI 控制
+
+从 v1.1.0 起，便利贴内置了一个**本地控制接口**，并附带 MCP 服务器 `mofish_mcp.py`；v1.2.0 新增统计面板与重启控制。支持 MCP 的 AI 客户端可以直接控制软件，不用模拟鼠标点击。
+
+控制链路：
+
+```
+AI 客户端 --MCP stdio--> mofish_mcp.py --HTTP(127.0.0.1 + 令牌)--> 摸鱼便利贴
+```
+
+### 安全边界
+
+- 只监听 `127.0.0.1`，不对外开放。
+- 每次启动随机生成令牌，保存在本机 `moyu_control.json`，该文件已加入 `.gitignore`。
+- 便利贴未运行时，MCP 工具会明确返回“请先启动摸鱼便利贴”，不会自行联网或执行命令。
+- 配置文件和统计文件仍然只在本机，不上传。
+
+### MCP 工具
+
+| 工具 | 作用 |
+| --- | --- |
+| `mofish_status` | 查询计时状态、当前收入、今日/本月统计、设置、窗口位置 |
+| `mofish_start` / `mofish_resume` | 开始或继续摸鱼 |
+| `mofish_pause` | 暂停计时 |
+| `mofish_end` | 结束本轮并入账 |
+| `mofish_show` / `mofish_hide` | 显示或隐藏窗口 |
+| `mofish_black_screen` / `mofish_wake` | 黑屏或唤醒 |
+| `mofish_open_settings` | 打开内嵌设置面板 |
+| `mofish_open_stats` | 打开内嵌统计面板 |
+| `mofish_get_settings` / `mofish_update_settings` | 读取或修改工资、上下班、天数、透明度、下班自动停止 |
+| `mofish_get_stats` | 查询今日/本月/累计收入、每日历史和数据文件位置 |
+| `mofish_set_window` | 移动或缩放窗口 |
+| `mofish_reset_display` | 清零当前显示（不抹统计） |
+| `mofish_restart` | 保存后重启便利贴 |
+| `mofish_quit` | 退出前自动保存 |
+
+### WorkBuddy 配置示例
+
+```json
+{
+  "mcpServers": {
+    "mofish-desk": {
+      "command": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "args": ["C:\\Users\\Administrator\\Desktop\\mofish_mcp.py"],
+      "env": {
+        "MOFISH_CONTROL_FILE": "C:\\Users\\Administrator\\Desktop\\moyu_control.json",
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}
+```
+
+保存后需要在 WorkBuddy 的连接器管理页面对 `mofish-desk` 点击 **Trust / 信任**，新 MCP 才会激活。
 
 ## 打包与技术
 
