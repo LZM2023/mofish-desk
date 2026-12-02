@@ -155,7 +155,7 @@ def mofish_open_stats() -> dict:
 
 @mcp.tool()
 def mofish_get_settings() -> dict:
-    """读取当前工资、上下班时间、每周天数、黑屏透明度、置顶开关和下班自动停止开关。"""
+    """读取当前工资、上下班时间、每周天数、黑屏透明度、置顶、开机自启和下班自动停止开关。"""
     return _rpc("get_settings")
 
 
@@ -173,6 +173,7 @@ def mofish_update_settings(
     days: int | None = None,
     black_transparency: int | None = None,
     always_on_top: bool | None = None,
+    auto_start: bool | None = None,
     auto_end: bool | None = None,
 ) -> dict:
     """
@@ -185,6 +186,7 @@ def mofish_update_settings(
         days: 每周工作天数, 1 ~ 7
         black_transparency: 黑屏透明度, 0=纯黑, 90=几乎全透
         always_on_top: 是否始终保持窗口置顶; False 时允许其他窗口遮挡
+        auto_start: 是否随 Windows 登录自动启动; False 时移除开机自启项
         auto_end: 到达下班时间是否自动停止计时
     """
     params: dict[str, Any] = {}
@@ -195,6 +197,7 @@ def mofish_update_settings(
         ("days", days),
         ("black_transparency", black_transparency),
         ("always_on_top", always_on_top),
+        ("auto_start", auto_start),
         ("auto_end", auto_end),
     ):
         if value is not None:
