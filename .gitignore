@@ -1,0 +1,9 @@
+# 个人数据与构建产物，不入库
+moyu_cfg.json
+moyu_stats.json
+*.spec
+build/
+dist/
+__pycache__/
+.DS_Store
+Thumbs.db
