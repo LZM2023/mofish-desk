@@ -1,6 +1,7 @@
 # 个人数据与构建产物，不入库
 moyu_cfg.json
 moyu_stats.json
+moyu_state.json
 *.spec
 build/
 dist/
